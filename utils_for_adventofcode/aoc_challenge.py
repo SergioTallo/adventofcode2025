@@ -13,8 +13,16 @@ class AocChallenge:
     :method challenge: run the challenge
     """
 
-    def __init__(self, day: int, year: int, value_1: int, value_2: int, function, test_file1='test.txt',
-                 test_file2='test.txt'):
+    def __init__(
+            self,
+            day: int,
+            year: int,
+            value_1: int,
+            value_2: int,
+            function,
+            test_file1='test_1.txt',
+            test_file2='test_2.txt',
+    ):
         self.day = day
         self.year = year
         self.function = function
@@ -28,16 +36,26 @@ class AocChallenge:
                 current_directory = os.path.abspath(os.path.dirname(__file__))
                 self.cookie_file_path = os.path.join(current_directory, 'session_cookie.txt')
                 download_input(self.year, self.day, self.cookie_file_path)
+
+            print('Reading input file...')
             self.data_input = read_lines(f'input_day{self.day}.txt')
+
+            print('Reading test file...')
             self.data_test1 = read_lines(self.test_file1)
+
+            print('Reading test file2...')
             self.data_test2 = read_lines(self.test_file2)
+
+            print('\nPerforming Test...')
+            self.test()
+            print('\nPerforming Challenge...')
+            self.challenge()
+
         except FileNotFoundError:
             self.data_input = None
             self.data_test1 = None
             self.data_test2 = None
 
-        self.test()
-        self.challenge()
 
     def test(self):
         """
@@ -45,14 +63,21 @@ class AocChallenge:
         :return: None
         """
         print("\n############## Tests ##############\n")
-        print(f"Testing star one, day {self.day}...")
-        assert self.function(1, self.data_test1) == self.value_1, \
-            f"Star one failed, should be {self.value_1} but is {self.function(1, self.test_file1)}"
-        print("Test 1 passed")
-        print(f"Testing star two, day {self.day}...")
-        assert self.function(2, self.data_test2) == self.value_2, \
-            f"Star two failed, should be {self.value_2} but is {self.function(2, self.test_file2)}"
-        print("Test 2 passed")
+        if self.value_1:
+            print(f"Testing star one, day {self.day}...")
+            assert self.function(1, self.data_test1) == self.value_1, \
+                f"Star one failed, should be {self.value_1} but is {self.function(1, self.data_test1)}"
+            print("Test 1 passed")
+        else:
+            print("Skipping test 1")
+
+        if self.value_2:
+            print(f"Testing star two, day {self.day}...")
+            assert self.function(2, self.data_test2) == self.value_2, \
+                f"Star two failed, should be {self.value_2} but is {self.function(2, self.test_file2)}"
+            print("Test 2 passed")
+        else:
+            print("Skipping test 2")
 
     def challenge(self):
         """

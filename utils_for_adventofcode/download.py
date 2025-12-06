@@ -1,36 +1,34 @@
-from logging import exception
-
-import requests
 import os
+import requests
+from pathlib import Path
 
-def download_input(year: int, day: int, cookie_file_path: str):
-    """
-    Download input file from Advent of Code website and save it in the current directory
-    :param year: year of the challenge
-    :param day: day of the challenge
-    :param cookie_file_path: filepath to read in string format
-    :return: None
-    """
-    if not os.path.exists(f'day_{day}/input_day{day}.txt'):
-        session_cookie = ''
-        if os.path.exists(cookie_file_path):
-            with open(cookie_file_path, 'r') as file:
-                session_cookie = file.read().strip()
-        else:
-            print("Session cookie file not found.")
+def download_input(year: int, day: int, cookie_name: str = "session_cookie.txt"):
+    # Project root = parent folder of utils_for_adventofcode
+    project_root = Path(__file__).resolve().parents[1]
 
-        cookies = {'session': session_cookie}
+    # Force cookie to be searched in root ONLY
+    cookie_file = project_root / Path(cookie_name).name
 
-        url = f'https://adventofcode.com/{year}/day/{day}/input'
-        response = requests.get(url, cookies=cookies)
+    day_folder = project_root / f"day_{day:02d}"
+    input_file = day_folder / f"input_day{day}.txt"
+    print(f"Looking for cookie file at: {cookie_file}")
 
-        if response.status_code == 200:
-            try:
-                with open(f'day_{day}/input_day{day}.txt', 'w') as file:
-                    file.write(response.text)
-            except Exception as ex:
-                print(f'Exception: {ex}')
-        else:
-            print(f"Failed to download input for day {day}. Status code: {response.status_code}")
+    if not cookie_file.exists():
+        print("❌ session_cookie.txt not found in project root.")
+        return
+
+    session_cookie = cookie_file.read_text().strip()
+    print(f"Cookie loaded (length={len(session_cookie)})")
+
+    # Create day folder if missing
+    day_folder.mkdir(parents=True, exist_ok=True)
+
+    url = f"https://adventofcode.com/{year}/day/{day}/input"
+    print(f"\nDownloading input from {url} ...")
+    response = requests.get(url, cookies={'session': session_cookie})
+
+    if response.status_code == 200:
+        input_file.write_text(response.text)
+        print(f"🎉 Input saved to {input_file}")
     else:
-        print(f"Input file 'day_{day}/input_day{day}.txt already exists.")
+        print(f"❌ HTTP {response.status_code} — cookie may be expired/invalid")

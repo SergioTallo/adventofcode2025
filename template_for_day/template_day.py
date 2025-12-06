@@ -20,11 +20,10 @@ def main():
     AocChallenge(
         day = day,
         year = year,
-        value_1 = 142,
-        value_2 = 281,
+        value_1 = None,
+        value_2 = None,
         function = stars,
-        test_file1 = 'test_1.txt',
-        test_file2 = 'test_2.txt')
+    )
 
 
 if __name__ == "__main__":
