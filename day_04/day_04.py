@@ -31,7 +31,6 @@ def stars(starnumber, data):
     sum_of_values = 0
 
     if starnumber == 2:
-        data = transform_to_list_of_char(data)
         rolls_collected = True
         while rolls_collected:
             rolls = 0

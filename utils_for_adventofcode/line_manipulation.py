@@ -44,4 +44,3 @@ def transform_from_comma_separated(data: str) -> List[str]:
 
 def transform_into_tuple_integers(data: str) -> tuple[int, ...]:
     return tuple(map(int, data.split("-")))
-
